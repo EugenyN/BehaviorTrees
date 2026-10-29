@@ -98,8 +98,9 @@ You can extend the example and add your own API, import your types, both from th
 
 ## Build
 
-* `net9.0` TFM is used for libraries and `net9.0-windows` for editors.
-* Please rebuild the solution to execute post-build scripts that will copy the example libraries to the output directory.
+* `net10.0` TFM is used for libraries and `net10.0-windows7.0` for Windows Forms editors.
+* The solution uses the root `Directory.Build.targets` file to copy plugin assemblies and their runtime dependencies to `bin\$(Configuration)\net10.0-windows7.0\`. Projects that should be available to the editor enable this behavior with `<CopyPluginToEditorOutput>true</CopyPluginToEditorOutput>`.
+* Rebuild the solution after changing a plugin or its dependencies so that the updated assemblies are copied to the editor output directory.
 
 ## Third party in this project
 

@@ -7,6 +7,7 @@
 	<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
 	<ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
 	<ForceDesignerDPIUnaware>true</ForceDesignerDPIUnaware>
+    <CopyPluginToEditorOutput>true</CopyPluginToEditorOutput>
   </PropertyGroup>
   <ItemGroup>
     <Compile Update="ScriptEditorControl.cs">
@@ -20,7 +21,4 @@
   <ItemGroup>
     <PackageReference Include="Dax-FCTB" Version="2.16.26.120" />
   </ItemGroup>
-  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-	<Exec Command="xcopy /Y &quot;$(TargetDir)*.dll&quot; &quot;$(SolutionDir)bin\$(Configuration)\net10.0-windows7.0\&quot;&#xD;&#xA;xcopy /Y &quot;$(TargetDir)*.pdb&quot; &quot;$(SolutionDir)bin\$(Configuration)\net10.0-windows7.0\&quot;" />
-  </Target>
 </Project>

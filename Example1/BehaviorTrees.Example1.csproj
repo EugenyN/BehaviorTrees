@@ -3,12 +3,10 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
 	<ImplicitUsings>enable</ImplicitUsings>
+    <CopyPluginToEditorOutput>true</CopyPluginToEditorOutput>
   </PropertyGroup>
 	
   <ItemGroup>
     <ProjectReference Include="..\BehaviorTrees\BehaviorTrees.csproj" />
   </ItemGroup>
-  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="xcopy /Y &quot;$(TargetDir)$(ProjectName).dll&quot; &quot;$(SolutionDir)bin\$(Configuration)\net10.0-windows7.0\&quot;&#xD;&#xA;xcopy /Y &quot;$(TargetDir)$(ProjectName).pdb&quot; &quot;$(SolutionDir)bin\$(Configuration)\net10.0-windows7.0\&quot;" />
-  </Target>
 </Project>
