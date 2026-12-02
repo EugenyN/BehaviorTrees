@@ -17,12 +17,10 @@
     <Compile Update="BTEditorControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Update="CommonTools.TreeList\TreeListView.cs">
-      <SubType>Component</SubType>
-    </Compile>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BehaviorTrees\BehaviorTrees.csproj" />
+    <ProjectReference Include="..\CommonTools.TreeList\CommonTools.TreeList.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json">
