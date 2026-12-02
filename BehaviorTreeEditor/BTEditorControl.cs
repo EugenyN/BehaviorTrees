@@ -67,6 +67,9 @@ namespace BehaviorTreesEditor
 				behaviorTreeTL, _script.BehaviorTree, new BTNodeMapper());
 			_controller.AutoSortCompare = null;
 
+			behaviorTreeTL.NodeDragOver += BehaviorTreeTL_NodeDragOver;
+			behaviorTreeTL.NodeDragDrop += BehaviorTreeTL_NodeDragDrop;
+
 			if (behaviorTreeTL.Nodes.Count > 0)
 				behaviorTreeTL.Nodes[0].ExpandAll();
 			behaviorTreeTL.FocusedNode = null!;
@@ -84,6 +87,9 @@ namespace BehaviorTreesEditor
 		private void UnloadData()
 		{
 			_script = null;
+
+			behaviorTreeTL.NodeDragOver -= BehaviorTreeTL_NodeDragOver;
+			behaviorTreeTL.NodeDragDrop -= BehaviorTreeTL_NodeDragDrop;
 
 			if (_controller != null)
 				_controller.Dispose();
@@ -275,9 +281,156 @@ namespace BehaviorTreesEditor
 
 			if (node != root && node != null)
 			{
+				if (behaviorTreeCMS.Items.Count > 0)
+					behaviorTreeCMS.Items.Add(new ToolStripSeparator());
+
+				int index = node.Siblings!.IndexOf(node);
+				int count = node.Siblings!.Count;
+
+				var moveUp = new ToolStripMenuItem("Move Up");
+				moveUp.Enabled = index > 0;
+				moveUp.Click += (s, e) => MoveNodeUpDown(node, -1);
+				behaviorTreeCMS.Items.Add(moveUp);
+
+				var moveDown = new ToolStripMenuItem("Move Down");
+				moveDown.Enabled = index < count - 1;
+				moveDown.Click += (s, e) => MoveNodeUpDown(node, 1);
+				behaviorTreeCMS.Items.Add(moveDown);
+
 				AddMenuItem("Remove Node", null, t => node.Remove());
 			}
 		}
+
+		private void MoveNodeUpDown(Node node, int offset)
+		{
+			if (_controller == null)
+				return;
+
+			if (offset < 0)
+				_controller.MoveUp(node);
+			else
+				_controller.MoveDown(node);
+		}
+
+		#region "Drag & Drop"
+
+		private void BehaviorTreeTL_NodeDragOver(CommonTools.NodeDragEventArgs args)
+		{
+			if (_controller == null || args.DragNode == null || args.TargetNode == null)
+			{
+				args.Valid = false;
+				return;
+			}
+
+			var dragNode = args.DragNode.Tag as Node;
+			var targetNode = args.TargetNode.Tag as Node;
+			if (dragNode == null || targetNode == null)
+			{
+				args.Valid = false;
+				return;
+			}
+
+			args.Valid = CanDrop(dragNode, targetNode, args.Position);
+		}
+
+		private void BehaviorTreeTL_NodeDragDrop(CommonTools.NodeDragEventArgs args)
+		{
+			if (_controller == null || args.DragNode == null || args.TargetNode == null)
+				return;
+
+			var dragNode = args.DragNode.Tag as Node;
+			var targetNode = args.TargetNode.Tag as Node;
+			if (dragNode == null || targetNode == null)
+				return;
+
+			var (parent, index) = CalcDropTarget(dragNode, targetNode, args.Position);
+			if (parent == null || index < 0)
+				return;
+
+			_controller.Move(dragNode, parent, index);
+
+			// if dropped into a node, make sure the children are visible
+			if (args.Position == CommonTools.NodeDropPosition.Into)
+			{
+				var viewNode = _controller.GetViewNode(parent);
+				if (viewNode != null)
+					viewNode.ExpandAll();
+			}
+		}
+
+		// same rules as in BuildTreeViewMenu: new children go to Composites,
+		// or to an empty Decorator
+		private bool CanAcceptChild(Node parent)
+		{
+			return parent is Composite || (parent is Decorator && parent.Nodes.Count == 0);
+		}
+
+		private bool CanDrop(Node dragNode, Node targetNode, CommonTools.NodeDropPosition position)
+		{
+			var root = _controller!.Data.Root.RootNode;
+
+			if (dragNode == root || dragNode == targetNode)
+				return false;
+			if (dragNode.IsAncestorOf(targetNode))
+				return false;
+
+			switch (position)
+			{
+				case CommonTools.NodeDropPosition.Into:
+					// dropping into a collapsed node that cannot accept children:
+					// treat as no-op
+					return CanAcceptChild(targetNode);
+
+				case CommonTools.NodeDropPosition.Before:
+				case CommonTools.NodeDropPosition.After:
+				{
+					var parent = targetNode.Parent;
+					if (parent == null)
+						return false; // cannot drop next to the root
+					// sibling insert keeps the target's parent; check it can take one more child
+					if (CanAcceptChild(parent) == false)
+						return false;
+					// a Decorator can hold only one child: dropping Before/After
+					// an existing child is not allowed unless the dragged node is that child itself
+					if (parent is Decorator && parent.Nodes.Count != 0 && dragNode.Parent != parent)
+						return false;
+					return true;
+				}
+			}
+			return false;
+		}
+
+		// returns the new parent and insert index for a drop at the given position;
+		// index semantics match TreeListController.Move():
+		// "insert before the element currently sitting at that index" (count = append at end)
+		private (Node? parent, int index) CalcDropTarget(Node dragNode, Node targetNode, CommonTools.NodeDropPosition position)
+		{
+			switch (position)
+			{
+				case CommonTools.NodeDropPosition.Into:
+					// as last child of the target
+					return (targetNode, targetNode.Nodes.Count);
+
+				case CommonTools.NodeDropPosition.Before:
+				{
+					var parent = targetNode.Parent;
+					if (parent == null)
+						return (null, -1);
+					return (parent, parent.Nodes.IndexOf(targetNode));
+				}
+
+				case CommonTools.NodeDropPosition.After:
+				{
+					var parent = targetNode.Parent;
+					if (parent == null)
+						return (null, -1);
+					return (parent, parent.Nodes.IndexOf(targetNode) + 1);
+				}
+			}
+			return (null, -1);
+		}
+
+		#endregion
 
 		private void AddNewNode(Type type, Node parent)
 		{

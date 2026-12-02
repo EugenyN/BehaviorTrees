@@ -167,6 +167,88 @@ namespace BehaviorTreesEditor
 			SelectedNode = selectedNode;
 		}
 
+		/// <summary>
+		/// Moves a node one position up among its siblings. Returns true if moved.
+		/// </summary>
+		public bool MoveUp(T node)
+		{
+			if (node == null || node.Parent == null)
+				return false;
+
+			var siblings = node.Siblings!;
+			int index = siblings.IndexOf(node);
+			if (index <= 0)
+				return false;
+
+			return Move(node, node.Parent!, index - 1);
+		}
+
+		/// <summary>
+		/// Moves a node one position down among its siblings. Returns true if moved.
+		/// </summary>
+		public bool MoveDown(T node)
+		{
+			if (node == null || node.Parent == null)
+				return false;
+
+			var siblings = node.Siblings!;
+			int index = siblings.IndexOf(node);
+			if (index < 0 || index >= siblings.Count - 1)
+				return false;
+
+			// +2 because of the "insert before" index semantics in Move():
+			// one slot for the node itself, one for the following sibling
+			return Move(node, node.Parent!, index + 2);
+		}
+
+		/// <summary>
+		/// Moves a node (with its whole subtree) to a new parent at the given child index.
+		/// The index refers to the current (pre-move) child list of newParent:
+		/// the node is inserted before the element currently sitting at that index
+		/// (index == newParent.Nodes.Count appends at the end).
+		/// The view is refreshed through the regular node change notifications.
+		/// </summary>
+		public bool Move(T node, T newParent, int index)
+		{
+			if (node == null || newParent == null)
+				return false;
+			if (node == newParent)
+				return false;
+			if (node.IsAncestorOf(newParent))
+				return false; // cannot move a node into its own subtree
+			if (node.Parent == null)
+				return false; // root cannot be moved
+
+			var siblings = node.Siblings;
+			if (siblings == null)
+				return false;
+
+			int oldIndex = siblings.IndexOf(node);
+			if (oldIndex < 0)
+				return false;
+
+			if (node.Parent == newParent)
+			{
+				if (index == oldIndex || index == oldIndex + 1)
+					return false; // same position, nothing to do
+				if (index > oldIndex)
+					index--; // account for the removal of the node itself
+			}
+
+			var selected = SelectedNode;
+
+			node.Detach();
+			if (index < 0)
+				index = 0;
+			if (index > newParent.Nodes.Count)
+				index = newParent.Nodes.Count;
+			newParent.Nodes.Insert(index, node);
+
+			UpdateNode(node, true);
+			SelectedNode = selected;
+			return true;
+		}
+
 		private void UpdateNode(T dataNode, CT.Node? treeNode, bool recursive)
 		{
 			if (dataNode == _data) // special handling for "root node changed"

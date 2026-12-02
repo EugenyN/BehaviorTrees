@@ -37,6 +37,18 @@ namespace CommonTools
 		{
 			raiseNotifyAfterExpand(node, isExpanded);
 		}
+
+		public delegate void NodeDragEventHandler(NodeDragEventArgs args);
+		/// <summary>
+		/// Raised continuously while a node is dragged over the control.
+		/// Set args.Valid = false to disallow dropping at the current position.
+		/// </summary>
+		public event NodeDragEventHandler NodeDragOver;
+		/// <summary>
+		/// Raised when a dragged node is dropped onto the control.
+		/// Only raised if the last NodeDragOver reported the position as valid.
+		/// </summary>
+		public event NodeDragEventHandler NodeDragDrop;
 		protected virtual void raiseNotifyAfterExpand(Node node, bool isExpanded)
 		{
 			if (NotifyAfterExpand != null)
@@ -482,6 +494,9 @@ namespace CommonTools
 				return;
 			}
 
+			if (e.Button == MouseButtons.Left && AllowDrop)
+				StartDragIfNeeded(e);
+
 			TreeListColumn hotcol = null;
 			CommonTools.HitInfo info = Columns.CalcHitInfo(new Point(e.X, e.Y), HScrollValue());
 			if ((int)(info.HitType & HitInfo.eHitType.kColumnHeader) > 0)
@@ -546,10 +561,14 @@ namespace CommonTools
 				CommonTools.HitInfo info = Columns.CalcHitInfo(new Point(e.X, e.Y), HScrollValue());
 				if ((int)(info.HitType & HitInfo.eHitType.kColumnHeaderResize) > 0)
 				{
+					m_dragStartNode = null;
 					m_resizingColumn = info.Column;
 					m_resizingColumnScrollOffset = HScrollValue();
 					return;
 				}
+
+				m_dragStartNode = CalcHitNode(new Point(e.X, e.Y));
+				m_dragStartPoint = new Point(e.X, e.Y);
 			}
 			base.OnMouseDown(e);
 		}
@@ -564,6 +583,8 @@ namespace CommonTools
 				if (AfterResizingColumn != null)
 					AfterResizingColumn(this, e);
 			}
+			m_dragStartNode = null;
+			m_dragStartPoint = Point.Empty;
 			base.OnMouseUp(e);
 		}
 		protected override void OnMouseDoubleClick(MouseEventArgs e)
@@ -573,6 +594,157 @@ namespace CommonTools
 			Node clickedNode = CalcHitNode(mousePoint);
 			if (clickedNode != null && clickedNode.HasChildren)
 				clickedNode.Expanded = !clickedNode.Expanded;
+		}
+
+		Node m_dragStartNode = null;
+		Point m_dragStartPoint = Point.Empty;
+		bool m_dragging = false;
+		Node m_dragNode = null;
+		Node m_dropTargetNode = null;
+		NodeDropPosition m_dropPosition = NodeDropPosition.Into;
+		bool m_dropValid = false;
+
+		void StartDragIfNeeded(MouseEventArgs e)
+		{
+			if (m_dragging || m_dragStartNode == null)
+				return;
+
+			Size dragSize = SystemInformation.DragSize;
+			if (Math.Abs(e.X - m_dragStartPoint.X) < dragSize.Width &&
+				Math.Abs(e.Y - m_dragStartPoint.Y) < dragSize.Height)
+				return;
+
+			m_dragging = true;
+			m_dragNode = m_dragStartNode;
+			// hide selection while dragging? keep it simple: just start the operation
+			var data = new DataObject(new TreeListNodeDragData(m_dragNode));
+			DoDragDrop(data, DragDropEffects.Move);
+			// DoDragDrop blocks until the operation completes
+			m_dragging = false;
+			m_dragNode = null;
+			ClearDropIndicator();
+			m_dragStartNode = null;
+			m_dragStartPoint = Point.Empty;
+		}
+
+		void ClearDropIndicator()
+		{
+			m_dropTargetNode = null;
+			m_dropPosition = NodeDropPosition.Into;
+			m_dropValid = false;
+			Invalidate();
+		}
+
+		protected override void OnDragEnter(DragEventArgs drgevent)
+		{
+			base.OnDragEnter(drgevent);
+			UpdateDrag(drgevent);
+		}
+
+		protected override void OnDragOver(DragEventArgs drgevent)
+		{
+			base.OnDragOver(drgevent);
+			UpdateDrag(drgevent);
+			AutoScrollDuringDrag(drgevent);
+		}
+
+		protected override void OnDragLeave(EventArgs e)
+		{
+			base.OnDragLeave(e);
+			ClearDropIndicator();
+		}
+
+		protected override void OnDragDrop(DragEventArgs drgevent)
+		{
+			base.OnDragDrop(drgevent);
+			if (m_dropValid && m_dropTargetNode != null && m_dragNode != null)
+			{
+				var args = new NodeDragEventArgs(m_dragNode, m_dropTargetNode, m_dropPosition);
+				if (NodeDragDrop != null)
+					NodeDragDrop(args);
+			}
+			ClearDropIndicator();
+		}
+
+		void UpdateDrag(DragEventArgs drgevent)
+		{
+			var data = drgevent.Data.GetDataPresent(typeof(TreeListNodeDragData))
+				? (TreeListNodeDragData)drgevent.Data.GetData(typeof(TreeListNodeDragData))
+				: null;
+			if (data == null)
+			{
+				drgevent.Effect = DragDropEffects.None;
+				return;
+			}
+
+			m_dragNode = data.DragNode;
+			Point clientPoint = PointToClient(new Point(drgevent.X, drgevent.Y));
+			Node hitNode = CalcHitNode(clientPoint);
+
+			NodeDropPosition position;
+			if (hitNode != null)
+			{
+				int rowHeight = DpiScale(RowOptions.ItemHeight);
+				int offsetInRow = clientPoint.Y - VisibleRowToYPoint(CalcHitRow(clientPoint));
+				if (offsetInRow >= rowHeight / 3 && offsetInRow < 2 * rowHeight / 3)
+					position = NodeDropPosition.Into;
+				else if (offsetInRow < rowHeight / 2)
+					position = NodeDropPosition.Before;
+				else
+					position = NodeDropPosition.After;
+			}
+			else
+			{
+				position = NodeDropPosition.Into;
+			}
+
+			var args = new NodeDragEventArgs(m_dragNode, hitNode, position);
+			if (NodeDragOver != null)
+				NodeDragOver(args);
+
+			Node newTarget = args.Valid ? hitNode : null;
+			bool changed = object.ReferenceEquals(newTarget, m_dropTargetNode) == false ||
+				position != m_dropPosition ||
+				(args.Valid && hitNode != null) != m_dropValid;
+			m_dropTargetNode = newTarget;
+			m_dropPosition = position;
+			m_dropValid = args.Valid && hitNode != null;
+			drgevent.Effect = m_dropValid ? DragDropEffects.Move : DragDropEffects.None;
+			if (changed)
+				Invalidate();
+		}
+
+		void AutoScrollDuringDrag(DragEventArgs drgevent)
+		{
+			Point clientPoint = PointToClient(new Point(drgevent.X, drgevent.Y));
+			Rectangle clientRect = ClientRectangle;
+			const int edgeMargin = 12;
+			if (clientPoint.Y <= clientRect.Top + edgeMargin && m_vScroll.Visible)
+				SetVScrollValue(VScrollValue() - 1);
+			else if (clientPoint.Y >= clientRect.Bottom - edgeMargin && m_vScroll.Visible)
+				SetVScrollValue(VScrollValue() + 1);
+		}
+
+		protected internal virtual void PaintDropIndicator(Graphics dc, Rectangle rowRect, Node node)
+		{
+			if (m_dropTargetNode == null)
+				return;
+			if (object.ReferenceEquals(node, m_dropTargetNode) == false)
+				return;
+
+			Pen pen = new Pen(Color.OrangeRed, 2f);
+			int width = Math.Max(rowRect.Width, RowHeaderWidth() + DpiScale(Columns.ColumnsWidth));
+			if (m_dropPosition == NodeDropPosition.Into)
+			{
+				dc.DrawRectangle(pen, rowRect.X, rowRect.Y, width - 1, rowRect.Height - 1);
+			}
+			else
+			{
+				int y = (m_dropPosition == NodeDropPosition.Before)
+					? rowRect.Y : rowRect.Bottom - 1;
+				dc.DrawLine(pen, rowRect.X, y, rowRect.X + width, y);
+			}
+			pen.Dispose();
 		}
 
 		// Somewhere I read that it could be risky to do any handling in GetFocus / LostFocus. 
@@ -899,7 +1071,10 @@ namespace CommonTools
 
 				// draw the current node
 				PaintNode(e.Graphics, rowRect, node, visibleColumns, visibleRowIndex);
-				
+
+				// draw drag & drop indicator for current node
+				PaintDropIndicator(e.Graphics, rowRect, node);
+
 				// drow row header for current node
 				Rectangle headerRect = rowRect;
 				headerRect.X = 0;
@@ -1086,6 +1261,50 @@ namespace CommonTools
 			if (col != null)
 				return col.Index;
 			return -1;
+		}
+	}
+
+	/// <summary>
+	/// Payload passed to NodeDragOver / NodeDragDrop handlers.
+	/// </summary>
+	public class NodeDragEventArgs
+	{
+		/// <summary>The view node being dragged.</summary>
+		public Node DragNode;
+		/// <summary>The view node currently hovered (null if none).</summary>
+		public Node TargetNode;
+		/// <summary>Where the drop would land relative to the target row.</summary>
+		public NodeDropPosition Position;
+		/// <summary>Set to false in a NodeDragOver handler to disallow dropping here.</summary>
+		public bool Valid = true;
+
+		public NodeDragEventArgs(Node dragNode, Node targetNode, NodeDropPosition position)
+		{
+			DragNode = dragNode;
+			TargetNode = targetNode;
+			Position = position;
+		}
+	}
+
+	public enum NodeDropPosition
+	{
+		/// <summary>Insert as a child of the target node.</summary>
+		Into,
+		/// <summary>Insert just above the target node (same parent).</summary>
+		Before,
+		/// <summary>Insert just below the target node (same parent).</summary>
+		After,
+	}
+
+	/// <summary>
+	/// Data object carried by the tree list drag & drop operation.
+	/// </summary>
+	public class TreeListNodeDragData
+	{
+		public Node DragNode;
+		public TreeListNodeDragData(Node dragNode)
+		{
+			DragNode = dragNode;
 		}
 	}
 }
