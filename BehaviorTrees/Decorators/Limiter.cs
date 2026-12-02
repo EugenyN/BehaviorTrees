@@ -75,7 +75,7 @@ namespace BehaviorTrees
 
 			_counter++;
 
-			return Node.Execute();
+			return Node!.Execute();
 		}
 	}
 }

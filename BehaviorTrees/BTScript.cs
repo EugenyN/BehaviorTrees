@@ -12,8 +12,8 @@ namespace BehaviorTrees
 	public class BTScript
 	{
 		[DataMember]
-		public Node BehaviorTree { get; private set; }
-		public string FileName { get; set; }
+		public Node BehaviorTree { get; private set; } = null!;
+		public string FileName { get; set; } = string.Empty;
 		public bool Saved { get; set; }
 
 		public BTScript(string name, Node behaviorTree)
@@ -46,8 +46,8 @@ namespace BehaviorTrees
 			{
 				var serializer = new JsonSerializer();
 				serializer.TypeNameHandling = TypeNameHandling.Auto;
-				var script = (BTScript)serializer.Deserialize(file, typeof(BTScript));
-				script.Saved = true;
+				var script = (BTScript?)serializer.Deserialize(file, typeof(BTScript));
+				script!.Saved = true;
 				script.FileName = fileName;
 				return script;
 			}

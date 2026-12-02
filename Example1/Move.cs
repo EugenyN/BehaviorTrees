@@ -37,14 +37,14 @@ namespace BehaviorTrees.Example1
 		protected override void OnActivated()
 		{
 			base.OnActivated();
-			Log.Write($"{Owner.Name} moving to {Position}");
+			Log.Write($"{Owner?.Name} moving to {Position}");
 			Task.Delay(1000).ContinueWith(_ => _completed = true);
 		}
 
 		protected override void OnDeactivated()
 		{
 			base.OnDeactivated();
-			Log.Write($"{Owner.Name} moving completed ");
+			Log.Write($"{Owner?.Name} moving completed ");
 		}
 
 		protected override ExecutingStatus OnExecuted()

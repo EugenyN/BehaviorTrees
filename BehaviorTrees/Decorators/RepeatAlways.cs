@@ -29,7 +29,7 @@ namespace BehaviorTrees
 
 		protected override ExecutingStatus OnExecuted()
 		{
-			Node.Execute();
+			Node!.Execute();
 			return ExecutingStatus.Running;
 		}
 	}

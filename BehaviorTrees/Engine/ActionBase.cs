@@ -10,13 +10,13 @@ namespace BehaviorTrees.Engine
 	{
 		protected bool _isFinishing;
 		protected bool _isEnabled;
-		protected IScriptedContext _scriptedContext;
+		protected IScriptedContext? _scriptedContext;
 
 		/// <summary>
 		/// 
 		/// </summary>
 		[System.ComponentModel.Browsable(false)]
-		public IScriptedContext ScriptedContext
+		public IScriptedContext? ScriptedContext
 		{
 			get { return _scriptedContext; }
 			set
@@ -54,7 +54,7 @@ namespace BehaviorTrees.Engine
 		/// 
 		/// </summary>
 		public ActionBase()
-			: this(null)
+			: this(string.Empty)
 		{
 		}
 
@@ -151,7 +151,7 @@ namespace BehaviorTrees.Engine
 		/// 
 		/// </summary>
 		/// <param name="context"></param>
-		protected virtual void OnScriptedContextChanged(IScriptedContext context)
+		protected virtual void OnScriptedContextChanged(IScriptedContext? context)
 		{
 		}
 	}

@@ -23,8 +23,8 @@ namespace BehaviorTrees
 	[DataContract]
 	public abstract class Node : TreeNode<Node>, IScriptedContextSupport, INotified
 	{
-		protected Entity _owner;
-		protected IScriptedContext _scriptedContext;
+		protected Entity? _owner;
+		protected IScriptedContext? _scriptedContext;
 		protected bool _isActive;
 
 		/// <summary>
@@ -52,7 +52,7 @@ namespace BehaviorTrees
 		/// 
 		/// </summary>
 		[Browsable(false)]
-		public Entity Owner
+		public Entity? Owner
 		{
 			get { return _owner; }
 			set
@@ -77,7 +77,7 @@ namespace BehaviorTrees
 		/// 
 		/// </summary>
 		[Browsable(false)]
-		public IScriptedContext ScriptedContext
+		public IScriptedContext? ScriptedContext
 		{
 			get { return _scriptedContext; }
 			set
@@ -236,7 +236,7 @@ namespace BehaviorTrees
 		/// 
 		/// </summary>
 		/// <param name="context"></param>
-		protected virtual void OnScriptedContextChanged(IScriptedContext context)
+		protected virtual void OnScriptedContextChanged(IScriptedContext? context)
 		{
 		}
 

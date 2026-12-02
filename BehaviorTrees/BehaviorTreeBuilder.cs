@@ -7,7 +7,7 @@ namespace BehaviorTrees
 {
 	public class BehaviorTreeBuilder
 	{
-		public Node Node { get; protected internal set; }
+		public Node? Node { get; protected internal set; }
 
 		private readonly Stack<Node> _stack = new Stack<Node>();
 
@@ -21,13 +21,13 @@ namespace BehaviorTrees
 
 		public Node Add(Node node)
 		{
-			Node.Nodes.Add(node);
+			Node!.Nodes.Add(node);
 			return node;
 		}
 
 		public void BeginSequence()
 		{
-			_stack.Push(Node);
+			_stack.Push(Node!);
 			Node = Add(new Sequence());
 		}
 
@@ -38,7 +38,7 @@ namespace BehaviorTrees
 
 		public TNode Remove<TNode>(TNode node) where TNode : Node
 		{
-			Node.Nodes.Remove(node);
+			Node!.Nodes.Remove(node);
 			return node;
 		}
 
@@ -69,7 +69,9 @@ namespace BehaviorTrees
 
 		public Delay Delay(float seconds)
 		{
-			return Delay(seconds, null);
+			Delay node = new Delay(seconds);
+			Add(node);
+			return node;
 		}
 	}
 }

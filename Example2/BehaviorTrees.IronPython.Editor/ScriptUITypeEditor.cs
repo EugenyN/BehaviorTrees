@@ -13,7 +13,7 @@ namespace BehaviorTrees.IronPython.Editor
 	/// </summary>
 	public class ScriptUITypeEditor : UITypeEditor
 	{
-		public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context)
+		public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context)
 		{
 			if (context == null || context.Instance == null)
 				return base.GetEditStyle(context);
@@ -26,18 +26,18 @@ namespace BehaviorTrees.IronPython.Editor
 			get { return true; }
 		}
 
-		public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
+		public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
 		{
 			if (context == null || context.Instance == null || provider == null)
 				return value;
 
-			var edSvc = (IWindowsFormsEditorService)provider.GetService(typeof(IWindowsFormsEditorService));
+			var edSvc = (IWindowsFormsEditorService?)provider.GetService(typeof(IWindowsFormsEditorService));
 			if (edSvc == null)
 				return null;
 
-			string text = (string)Convert.ChangeType(value, context.PropertyDescriptor.PropertyType);
+			string? text = (string?)Convert.ChangeType(value, context.PropertyDescriptor!.PropertyType);
 
-			var script = new PythonScript(text);
+			var script = new PythonScript(text!);
 			using (var form = new ScriptEditorForm(script))
 			{
 				if (edSvc.ShowDialog(form) == DialogResult.OK)

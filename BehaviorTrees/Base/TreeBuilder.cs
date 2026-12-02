@@ -20,8 +20,8 @@ namespace BehaviorTrees.Collections
 	/// </summary>
 	public class TreeBuilder<T> where T : TreeNode<T>
 	{
-		private T _root;
-		private T _current;
+		private T _root = null!;
+		private T _current = null!;
 
 		public TreeBuilder(T rootValue)
 		{
@@ -65,10 +65,9 @@ namespace BehaviorTrees.Collections
 			Down();
 			return this;
 		}
-
 		public TreeBuilder<T> Up()
 		{
-			_current = _current.Parent;
+			_current = _current.Parent!;
 			return this;
 		}
 

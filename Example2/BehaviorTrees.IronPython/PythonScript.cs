@@ -12,7 +12,7 @@ namespace BehaviorTrees.IronPython
 
 		bool _isGlobal;
 		bool _isFunction;
-		string _text;
+		string _text = string.Empty;
 
 		[DataMember(Name = "Script")]
 		[System.ComponentModel.Browsable(false)]
@@ -44,7 +44,7 @@ namespace BehaviorTrees.IronPython
 			set { _isFunction = value; }
 		}
 
-		CachedFunction _fn;
+		CachedFunction? _fn;
 
 		public PythonScript()
 		{ }
@@ -61,9 +61,9 @@ namespace BehaviorTrees.IronPython
 			Text = script;
 		}
 
-		public object Execute(object args)
+		public object? Execute(object? args)
 		{
-			object result;
+			object? result;
 			if (_isGlobal)
 			{
 				var pi = PythonInterpreter.Instance;
@@ -76,9 +76,9 @@ namespace BehaviorTrees.IronPython
 			{
 				var evnt = args as BaseEvent;
 				if (evnt == null)
-					result = _fn.Call(EmptyArgs);
+					result = _fn!.Call(EmptyArgs);
 				else
-					result = _fn.Call(evnt.GetArgs());
+					result = _fn!.Call(evnt.GetArgs());
 			}
 			return result;
 		}

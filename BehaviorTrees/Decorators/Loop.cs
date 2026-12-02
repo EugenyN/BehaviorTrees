@@ -75,7 +75,7 @@ namespace BehaviorTrees
 			if (_counter == _count)
 				return ExecutingStatus.Success;
 
-			var status = Node.Execute();
+			var status = Node!.Execute();
 
 			if (status == ExecutingStatus.Failure)
 				return status;

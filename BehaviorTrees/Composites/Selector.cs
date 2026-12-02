@@ -16,7 +16,7 @@ namespace BehaviorTrees
 		int _step = 0;
 
 		int _currentStep;
-		Node _currentNode;
+		Node? _currentNode;
 
 		/// <summary>
 		/// Which node should be executed

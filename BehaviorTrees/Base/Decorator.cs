@@ -14,7 +14,7 @@ namespace BehaviorTrees
 	public abstract class Decorator : Node
 	{
 		[Browsable(false)]
-		public Node Node
+		public Node? Node
 		{
 			get { return Nodes.Count > 0 ? Nodes[0] : null; }
 		}

@@ -9,9 +9,9 @@ namespace BehaviorTrees.Utils
 	{
 		public static IEnumerable<Type> GetAllDerivedTypes(Type baseType, bool classOnly)
 		{
-			string path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+			string? path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
 
-			foreach (string dll in Directory.GetFiles(path, "*.dll"))
+			foreach (string dll in Directory.GetFiles(path!, "*.dll"))
 			{
 				var types = GetAllDerivedTypes(Assembly.LoadFrom(dll), baseType, classOnly);
 				foreach (var type in types)
@@ -31,7 +31,7 @@ namespace BehaviorTrees.Utils
 			}
 		}
 
-		static JsonSerializerSettings _serializerSettings;
+		static JsonSerializerSettings? _serializerSettings;
 
 		public static T Clone<T>(T obj) where T : class
 		{
@@ -48,7 +48,7 @@ namespace BehaviorTrees.Utils
 			}
 
 			var serializedObj = JsonConvert.SerializeObject(obj, _serializerSettings);
-			return (T)JsonConvert.DeserializeObject(serializedObj, obj.GetType(), _serializerSettings);
+			return (T)JsonConvert.DeserializeObject(serializedObj, obj.GetType(), _serializerSettings)!;
 		}
 	}
 }

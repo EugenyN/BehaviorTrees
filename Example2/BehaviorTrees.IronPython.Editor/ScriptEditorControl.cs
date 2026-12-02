@@ -23,7 +23,7 @@ namespace BehaviorTrees.IronPython.Editor
 				this.outputTextBox = outputTextBox;
 			}
 
-			public override void Write(string message)
+			public override void Write(string? message)
 			{
 				outputTextBox.Text += message;
 				if (outputTextBox.Text.Length > 0)
@@ -34,17 +34,17 @@ namespace BehaviorTrees.IronPython.Editor
 				outputTextBox.Refresh();
 			}
 
-			public override void WriteLine(string message)
+			public override void WriteLine(string? message)
 			{
 				Write(message + Environment.NewLine);
 			}
 		}
 
 		[DefaultValue(null)]
-		public PythonScript Script { get; set; }
+		public PythonScript? Script { get; set; }
 
-		public event EventHandler ScriptLoaded;
-		public event EventHandler EditorClosing;
+		public event EventHandler? ScriptLoaded;
+		public event EventHandler? EditorClosing;
 
 		//styles
 		readonly TextStyle BlueStyle = new TextStyle(Brushes.Blue, null, FontStyle.Regular);
@@ -67,7 +67,7 @@ namespace BehaviorTrees.IronPython.Editor
 				return;
 
 			Script = data;
-			pythonTextbox.Text = Script.Text;
+			pythonTextbox.Text = Script!.Text;
 
 			ScriptLoaded?.Invoke(this, EventArgs.Empty);
 
@@ -104,7 +104,7 @@ namespace BehaviorTrees.IronPython.Editor
 		{
 			try
 			{
-				Script.Text = pythonTextbox.Text;
+				Script!.Text = pythonTextbox.Text;
 			}
 			catch (Exception exc)
 			{
@@ -149,7 +149,7 @@ namespace BehaviorTrees.IronPython.Editor
 			pythonTextbox.LeftBracket2 = '\x0';
 			pythonTextbox.RightBracket2 = '\x0';
 
-			var range = (sender as FastColoredTextBox).Range;
+			var range = (sender as FastColoredTextBox)?.Range;
 			if (range != null)
 				HighlightingSetup(range);
 		}
@@ -162,7 +162,7 @@ namespace BehaviorTrees.IronPython.Editor
 				e.ShiftNextLines = -pythonTextbox.TabLength;
 		}
 
-		private void ExecuteTSButton_Click(object sender, EventArgs e)
+		private void ExecuteTSButton_Click(object? sender, EventArgs e)
 		{
 			ExecuteScript();
 		}
@@ -230,7 +230,7 @@ namespace BehaviorTrees.IronPython.Editor
 
 		private void ExecuteToolStripMenuItem_Click(object sender, EventArgs e)
 		{
-			ExecuteTSButton_Click(null, null);
+			ExecuteTSButton_Click(null, EventArgs.Empty);
 		}
 	}
 }

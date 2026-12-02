@@ -11,7 +11,7 @@ namespace BehaviorTreesEditor
 	public partial class BTEditorForm : Form
 	{
 		[DefaultValue(null)]
-		public BTScript Data
+		public BTScript? Data
 		{
 			get { return scriptEditorControl.Script; }
 			set { scriptEditorControl.Script = value; }
@@ -51,9 +51,9 @@ namespace BehaviorTreesEditor
 			}
 		}
 
-		private void UpdateCaption(BTScript data)
+		private void UpdateCaption(BTScript? data)
 		{
-			Text = "Behavior Tree Editor - [ " + Path.GetFileName(data.FileName) + " ]";
+			Text = "Behavior Tree Editor - [ " + Path.GetFileName(data?.FileName) + " ]";
 		}
 	}
 }

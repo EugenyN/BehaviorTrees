@@ -4,6 +4,6 @@ namespace BehaviorTrees.Engine
 {
 	public interface IScriptedContextSupport
 	{
-		IScriptedContext ScriptedContext { get; set; }
+		IScriptedContext? ScriptedContext { get; set; }
 	}
 }

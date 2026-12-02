@@ -73,10 +73,10 @@ namespace BehaviorTrees
 			{
 				if (_counter + 1 >= _amount)
 					// last execution
-					return Node.Execute();
+					return Node!.Execute();
 			}
 
-			var status = Node.Execute();
+			var status = Node!.Execute();
 			if (status == ExecutingStatus.Failure)
 				return status;
 

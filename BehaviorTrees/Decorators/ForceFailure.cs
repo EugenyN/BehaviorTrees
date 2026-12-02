@@ -33,7 +33,7 @@ namespace BehaviorTrees
 		/// <returns>ExecutingStatus.Failure</returns>
 		protected override ExecutingStatus OnExecuted()
 		{
-			Node.Execute();
+			Node!.Execute();
 			return ExecutingStatus.Failure;
 		}
 	}

@@ -15,10 +15,10 @@ namespace BehaviorTrees
 	{
 		EventManager _em = EventManager.Instance;
 		bool _success;
-		BaseEvent _event;
+		BaseEvent? _event;
 
 		[DataMember]
-		public BaseEvent Event
+		public BaseEvent? Event
 		{
 			get { return _event; }
 			set
@@ -38,7 +38,7 @@ namespace BehaviorTrees
 
 		public override string NodeParameters
 		{
-			get { return _event != null ? _event.ToString() : ""; }
+			get { return _event != null ? _event.ToString() ?? "" : ""; }
 		}
 
 		public EventCondition(BaseEvent evnt)
@@ -83,7 +83,7 @@ namespace BehaviorTrees
 				_event.Owner = null;
 		}
 
-		protected override void OnScriptedContextChanged(IScriptedContext context)
+		protected override void OnScriptedContextChanged(IScriptedContext? context)
 		{
 			base.OnScriptedContextChanged(context);
 			if (_event != null)
@@ -95,7 +95,7 @@ namespace BehaviorTrees
 			return _success;
 		}
 
-		private void EventRaised(object sender, BaseEventArgs e)
+		private void EventRaised(object? sender, BaseEventArgs e)
 		{
 			if (_success)
 				return;

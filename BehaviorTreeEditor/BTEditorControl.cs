@@ -27,18 +27,18 @@ namespace BehaviorTreesEditor
 
 		readonly Engine _engine = Engine.Instance;
 
-		BTScript _script;
-		TreeListController<Node> _controller;
+		BTScript? _script;
+		TreeListController<Node>? _controller;
 		readonly List<Type> _nodeTypes;
 
 		[DefaultValue(null)]
-		public BTScript Script
+		public BTScript? Script
 		{
 			get { return _script; }
 			set { _script = value; }
 		}
 
-		public event EventHandler ScriptNameChanged;
+		public event EventHandler? ScriptNameChanged;
 
 		protected override void Dispose(bool disposing)
 		{
@@ -69,7 +69,7 @@ namespace BehaviorTreesEditor
 
 			if (behaviorTreeTL.Nodes.Count > 0)
 				behaviorTreeTL.Nodes[0].ExpandAll();
-			behaviorTreeTL.FocusedNode = null;
+			behaviorTreeTL.FocusedNode = null!;
 			behaviorTreeTL.FocusedNode = behaviorTreeTL.Nodes.FirstNode;
 
 			ScriptNameChanged?.Invoke(this, EventArgs.Empty);
@@ -89,7 +89,7 @@ namespace BehaviorTreesEditor
 				_controller.Dispose();
 		}
 
-		private void _engine_SceneLoaded(object sender, EventArgs e)
+		private void _engine_SceneLoaded(object? sender, EventArgs e)
 		{
 			FillEntityComboBox();
 			if (_engine.BTScript != null)
@@ -103,6 +103,9 @@ namespace BehaviorTreesEditor
 
 		private void ShowSaveFileDialog()
 		{
+			if (_script == null)
+				return;
+
 			SaveFileDialog saveFileDialog = new SaveFileDialog();
 			saveFileDialog.FileName = Path.GetFileNameWithoutExtension(_script.FileName) + ".btree";
 			saveFileDialog.Filter = "BT Scripts (*.btree)|*.btree|All files (*.*)|*.*";
@@ -123,11 +126,15 @@ namespace BehaviorTreesEditor
 					_script = BTScript.Load(openFileDialog.FileName);
 			}
 
-			_engine.LoadScene(new List<Entity> { new Entity("Actor1") }, _script);
+			if (_script != null)
+				_engine.LoadScene(new List<Entity> { new Entity("Actor1") }, _script);
 		}
 
 		private void SaveTSButton_ButtonClick(object sender, EventArgs e)
 		{
+			if (_script == null)
+				return;
+
 			if (!_script.Saved)
 				ShowSaveFileDialog();
 			else
@@ -141,7 +148,7 @@ namespace BehaviorTreesEditor
 
 		private void ExecuteToolStripMenuItem_Click(object sender, EventArgs e)
 		{
-			executeTSButton_Click(null, null);
+			executeTSButton_Click(null, null!);
 		}
 
 		private void BehaviorTreeTL_MouseUp(object sender, MouseEventArgs e)
@@ -154,8 +161,7 @@ namespace BehaviorTreesEditor
 
 			var hitNode = behaviorTreeTL.CalcHitNode(e.Location);
 			BuildTreeViewMenu(hitNode);
-			behaviorTreeCMS.Show(behaviorTreeTL, e.Location);
-		}
+			behaviorTreeCMS.Show(behaviorTreeTL, e.Location);		}
 
 		private void BehaviorTreeTL_AfterSelect(object sender, TreeViewEventArgs e)
 		{
@@ -176,7 +182,7 @@ namespace BehaviorTreesEditor
 		public void ExecuteScript()
 		{
 			var ent = GetSelectedEntity();
-			if (ent != null)
+			if (ent != null && _script != null)
 			{
 				var instance = Reflector.Clone(_script.BehaviorTree);
 				_engine.ExecuteScript(instance, ent);
@@ -190,15 +196,15 @@ namespace BehaviorTreesEditor
 			_engine.StopScript();
 		}
 
-		private void _engine_ExecutionCompleted(Node arg1, EventArgs arg2)
+		private void _engine_ExecutionCompleted(Node? arg1, EventArgs arg2)
 		{
 			entityComboBox.Enabled = true;
 			executeTSButton.Enabled = true;
 		}
 
-		private Entity GetSelectedEntity()
+		private Entity? GetSelectedEntity()
 		{
-			var name = (string)entityComboBox.SelectedItem;
+			var name = (string?)entityComboBox.SelectedItem;
 
 			if (string.IsNullOrEmpty(name))
 			{
@@ -231,7 +237,7 @@ namespace BehaviorTreesEditor
 			entityComboBox.SelectedIndex = 0;
 		}
 
-		private void executeTSButton_Click(object sender, EventArgs e)
+		private void executeTSButton_Click(object? sender, EventArgs e)
 		{
 			ExecuteScript();
 		}
@@ -245,11 +251,11 @@ namespace BehaviorTreesEditor
 
 		#region "Context menu"
 
-		private void BuildTreeViewMenu(CommonTools.Node treeListNode)
+		private void BuildTreeViewMenu(CommonTools.Node? treeListNode)
 		{
 			behaviorTreeCMS.Items.Clear();
 
-			var root = _controller.Data.Root.RootNode;
+			var root = _controller!.Data.Root.RootNode;
 			var node = treeListNode != null ? treeListNode.Tag as Node : root;
 
 			if (node is Composite || (node is Decorator && node.Nodes.Count == 0))
@@ -267,7 +273,7 @@ namespace BehaviorTreesEditor
 				}
 			}
 
-			if (node != root)
+			if (node != root && node != null)
 			{
 				AddMenuItem("Remove Node", null, t => node.Remove());
 			}
@@ -275,14 +281,14 @@ namespace BehaviorTreesEditor
 
 		private void AddNewNode(Type type, Node parent)
 		{
-			var newNode = (Node)Activator.CreateInstance(type);
+			var newNode = (Node)Activator.CreateInstance(type)!;
 			parent.Nodes.Add(newNode);
-			var viewNode = _controller.GetViewNode(parent);
+			var viewNode = _controller!.GetViewNode(parent);
 			if (viewNode != null)
 				viewNode.ExpandAll();
 		}
 
-		private static ToolStripItemCollection GetMenuItem(ToolStripItemCollection items, string itemName)
+		private static ToolStripItemCollection? GetMenuItem(ToolStripItemCollection items, string itemName)
 		{
 			foreach (ToolStripMenuItem item in items)
 			{
@@ -293,13 +299,13 @@ namespace BehaviorTreesEditor
 		}
 
 		private ToolStripItemCollection AddMenuItem(
-			string name, Type type, Action<Type> action)
+			string name, Type? type, Action<Type>? action)
 		{
 			return AddMenuItem(behaviorTreeCMS.Items, name, type, action);
 		}
 
 		private static ToolStripItemCollection AddMenuItem(
-			ToolStripItemCollection items, string name, Type type, Action<Type> action)
+			ToolStripItemCollection items, string name, Type? type, Action<Type>? action)
 		{
 			var menuItem = new ToolStripMenuItem(name);
 			menuItem.Tag = type;
@@ -308,7 +314,7 @@ namespace BehaviorTreesEditor
 				menuItem.MouseUp += (sender, e) =>
 				{
 					if (e.Button == MouseButtons.Left)
-						action((Type)((ToolStripMenuItem)sender).Tag);
+						action((Type)((ToolStripMenuItem)sender!).Tag!);
 				};
 			}
 			items.Add(menuItem);

@@ -11,10 +11,10 @@ namespace BehaviorTrees.Engine
 	[DataContract]
 	public abstract class BaseEvent : Component, IScriptedContextSupport
 	{
-		private IScriptedContext _scriptedContext;
+		private IScriptedContext? _scriptedContext;
 
 		[Browsable(false)]
-		public IScriptedContext ScriptedContext
+		public IScriptedContext? ScriptedContext
 		{
 			get { return _scriptedContext; }
 			set
@@ -48,7 +48,7 @@ namespace BehaviorTrees.Engine
 			return new object[] { };
 		}
 
-		protected virtual void OnScriptedContextChanged(IScriptedContext context)
+		protected virtual void OnScriptedContextChanged(IScriptedContext? context)
 		{
 		}
 	}

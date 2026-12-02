@@ -13,8 +13,8 @@ namespace BehaviorTrees.IronPython
 	[BTNode("Script", "Action")]
 	public class ScriptedAction : Node
 	{
-		string _action;
-		CachedFunction _fn;
+		string _action = string.Empty;
+		CachedFunction? _fn;
 
 		/// <summary>
 		/// 
@@ -80,7 +80,7 @@ namespace BehaviorTrees.IronPython
 		/// <returns></returns>
 		protected override ExecutingStatus OnExecuted()
 		{
-			_fn.CallWithSelf((PythonObject)ScriptedContext);
+			_fn!.CallWithSelf((PythonObject?)ScriptedContext);
 			return ExecutingStatus.Success;
 		}
 	}

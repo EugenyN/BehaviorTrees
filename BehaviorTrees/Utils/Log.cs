@@ -6,9 +6,9 @@ namespace BehaviorTrees.Utils
 {
 	public static class Log
 	{
-		public static readonly object[] NullFormatArgs = null;
+		public static readonly object[]? NullFormatArgs = null;
 
-		public static void Write(string message, params object[] messageFormatArgs)
+		public static void Write(string message, params object[]? messageFormatArgs)
 		{
 			Write(null, message, messageFormatArgs);
 		}
@@ -28,12 +28,12 @@ namespace BehaviorTrees.Utils
 			Write(ex, message, NullFormatArgs);
 		}
 
-		public static void Write(Exception ex, string message, params object[] messageFormatArgs)
+		public static void Write(Exception? ex, string? message, params object[]? messageFormatArgs)
 		{
 			Trace.WriteLine(Format(ex, message, messageFormatArgs));
 		}
 
-		private static string Format(Exception ex, string message, params object[] messageFormatArgs)
+		private static string? Format(Exception? ex, string? message, params object[]? messageFormatArgs)
 		{
 			try
 			{

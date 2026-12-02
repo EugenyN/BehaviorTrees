@@ -1,6 +1,7 @@
 ﻿// Copyright(c) 2015 Eugeny Novikov. Code under MIT license.
 
 using BehaviorTrees.Utils;
+using System.Diagnostics.CodeAnalysis;
 
 namespace BehaviorTrees.Engine
 {
@@ -24,9 +25,9 @@ namespace BehaviorTrees.Engine
 	{
 		readonly Dictionary<string, Type> _eventTypeByID = new Dictionary<string, Type>();
 
-		static EventManager _instance;
+		static EventManager? _instance;
 
-		public event EventHandler<BaseEventArgs> EventTriggered;
+		public event EventHandler<BaseEventArgs>? EventTriggered;
 
 		public static EventManager Instance
 		{
@@ -58,7 +59,7 @@ namespace BehaviorTrees.Engine
 			}
 		}
 
-		public bool GetEventType(string eventTypeID, out Type eventType)
+		public bool GetEventType(string eventTypeID, [NotNullWhen(true)] out Type? eventType)
 		{
 			if (string.IsNullOrEmpty(eventTypeID))
 			{
@@ -68,7 +69,7 @@ namespace BehaviorTrees.Engine
 			return _eventTypeByID.TryGetValue(eventTypeID, out eventType);
 		}
 
-		public BaseEvent CreateEvent(string eventTypeID, params object[] args)
+		public BaseEvent? CreateEvent(string eventTypeID, params object[] args)
 		{
 			if (GetEventType(eventTypeID, out var eventType))
 				return Activator.CreateInstance(eventType, args) as BaseEvent;

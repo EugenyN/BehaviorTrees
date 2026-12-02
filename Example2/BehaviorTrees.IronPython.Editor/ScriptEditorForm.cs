@@ -30,13 +30,13 @@ namespace BehaviorTrees.IronPython.Editor
 			base.Dispose(disposing);
 		}
 
-		private void ScriptEditorControl_EditorClosing(object sender, EventArgs e)
+		private void ScriptEditorControl_EditorClosing(object? sender, EventArgs e)
 		{
 			this.DialogResult = DialogResult.OK;
 			this.Close();
 		}
 
-		private void ScriptEditorControl_DataLoaded(object sender, EventArgs e)
+		private void ScriptEditorControl_DataLoaded(object? sender, EventArgs e)
 		{
 			UpdateCaption();
 		}
@@ -56,9 +56,9 @@ namespace BehaviorTrees.IronPython.Editor
 			UpdateCaption(scriptEditorControl.Script);
 		}
 
-		private void UpdateCaption(PythonScript data)
+		private void UpdateCaption(PythonScript? data)
 		{
-			Text = "Script Editor - [ " + data.Name + " ]";
+			Text = "Script Editor - [ " + data?.Name + " ]";
 		}
 	}
 }

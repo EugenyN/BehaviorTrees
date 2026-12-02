@@ -25,28 +25,28 @@ namespace BehaviorTrees.IronPython
 			_scope = scope;
 		}
 
-		public object ExecuteFile(string file)
+		public object? ExecuteFile(string file)
 		{
 			return Execute(_engine.CreateScriptSourceFromFile(file));
 		}
 
-		public object ExecuteStatement(string code)
+		public object? ExecuteStatement(string code)
 		{
 			return Execute(_engine.CreateScriptSourceFromString(code, SourceCodeKind.SingleStatement));
 		}
 
-		public object Execute(string code)
+		public object? Execute(string? code)
 		{
 			return (code != null ? Execute(_engine.CreateScriptSourceFromString(code, SourceCodeKind.Statements)) : null);
 		}
 
-		public object Evaluate(string code)
+		public object? Evaluate(string code)
 		{
 			return Execute(_engine.CreateScriptSourceFromString(code, SourceCodeKind.Expression));
 		}
 
 		[DebuggerNonUserCode]
-		private object Execute(ScriptSource source)
+		private object? Execute(ScriptSource source)
 		{
 			try
 			{
@@ -60,7 +60,7 @@ namespace BehaviorTrees.IronPython
 			}
 		}
 
-		public object CallFunction(object function, params object[] args)
+		public object? CallFunction(object? function, params object?[] args)
 		{
 			try
 			{
@@ -73,7 +73,7 @@ namespace BehaviorTrees.IronPython
 			}
 		}
 
-		public object CallFunction(string functionName, params object[] args)
+		public object? CallFunction(string functionName, params object?[] args)
 		{
 			var fn = _scope.GetVariable<PythonFunction>(functionName);
 
@@ -83,7 +83,7 @@ namespace BehaviorTrees.IronPython
 			return CallFunction(fn, args);
 		}
 
-		public object GetVariable(string name)
+		public object? GetVariable(string name)
 		{
 			try
 			{
@@ -95,7 +95,7 @@ namespace BehaviorTrees.IronPython
 			}
 		}
 
-		public void SetVariable(string name, object value)
+		public void SetVariable(string name, object? value)
 		{
 			_scope.SetVariable(name, value);
 		}
@@ -115,9 +115,9 @@ namespace BehaviorTrees.IronPython
 			return _engine.CreateOperations(_scope);
 		}
 
-		public Dictionary<string, object> GetVariablesForSave()
+		public Dictionary<string, object?> GetVariablesForSave()
 		{
-			var vars = new Dictionary<string, object>();
+			var vars = new Dictionary<string, object?>();
 
 			foreach (var item in _scope.GetItems())
 			{
@@ -130,7 +130,7 @@ namespace BehaviorTrees.IronPython
 			return vars;
 		}
 
-		public void SetSavedVariables(Dictionary<string, object> vars)
+		public void SetSavedVariables(Dictionary<string, object?> vars)
 		{
 			foreach (var v in vars)
 				_scope.SetVariable(v.Key, v.Value);

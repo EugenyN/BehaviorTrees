@@ -9,11 +9,11 @@ namespace BehaviorTrees.Engine
 	[DataContract]
 	public class Entity : Component
 	{
-		private Dictionary<Type, Component> _components;
+		private Dictionary<Type, Component>? _components;
 
 		[DataMember]
 		[JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
-		protected Dictionary<Type, Component> Components
+		protected Dictionary<Type, Component>? Components
 		{
 			get { return _components; }
 			set
@@ -51,7 +51,7 @@ namespace BehaviorTrees.Engine
 			if (_components == null)
 				return;
 
-			foreach (var component in Components.Values)
+			foreach (var component in _components.Values)
 				component.Activate();
 		}
 
@@ -62,18 +62,17 @@ namespace BehaviorTrees.Engine
 			if (_components == null)
 				return;
 
-			foreach (var component in Components.Values)
+			foreach (var component in _components.Values)
 				component.Deactivate();
 		}
 
-		public T GetComponent<T>() where T : Component
+		public T? GetComponent<T>() where T : Component
 		{
 			if (_components == null)
 				return null;
 
-			Component component;
-			if (_components.TryGetValue(typeof(T), out component))
-				return (T)component;
+			if (_components.TryGetValue(typeof(T), out Component? component))
+				return (T?)component;
 			return null;
 		}
 
@@ -103,7 +102,6 @@ namespace BehaviorTrees.Engine
 				component.Owner = null;
 				return _components.Remove(typeof(T));
 			}
-
 			return false;
 		}
 	}

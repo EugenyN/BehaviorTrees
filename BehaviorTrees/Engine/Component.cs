@@ -12,19 +12,19 @@ namespace BehaviorTrees.Engine
 	[DataContract]
 	public class Component
 	{
-		protected string _name;
+		protected string _name = string.Empty;
 		protected bool _isActive;
 		protected bool _isInitialized;
 
-		public event EventHandler Initialized;
-		public event EventHandler Activated;
-		public event EventHandler Deactivated;
+		public event EventHandler? Initialized;
+		public event EventHandler? Activated;
+		public event EventHandler? Deactivated;
 
-		private Entity _owner;
+		private Entity? _owner;
 
 		[Browsable(false)]
 		[Category("Component")]
-		public Entity Owner
+		public Entity? Owner
 		{
 			get { return _owner; }
 			set
@@ -215,7 +215,7 @@ namespace BehaviorTrees.Engine
 		{
 		}
 
-		protected virtual void OnOwnerChanged(Entity oldOwner, Entity newOwner)
+		protected virtual void OnOwnerChanged(Entity? oldOwner, Entity? newOwner)
 		{
 		}
 

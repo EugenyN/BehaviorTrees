@@ -80,7 +80,6 @@ namespace BehaviorTrees.Collections
 	{
 		private T _root;
 
-
 		/// <summary>
 		/// 
 		/// </summary>
@@ -103,12 +102,12 @@ namespace BehaviorTrees.Collections
 		/// signals that a new value was assigned to a given node. <br/>
 		/// Note: if T is a reference type and modified indirectly, this event doesn't fire
 		/// </summary>
-		public event EventHandler<TreeEventArgs<T>> ValueChanged;
+		public event EventHandler<TreeEventArgs<T>>? ValueChanged;
 
 		/// <summary>
 		/// signals that the Node structure has changed
 		/// </summary>
-		public event EventHandler<TreeEventArgs<T>> NodeChanged;
+		public event EventHandler<TreeEventArgs<T>>? NodeChanged;
 
 		/// <summary>
 		/// 
@@ -142,9 +141,9 @@ namespace BehaviorTrees.Collections
 	[Newtonsoft.Json.JsonObject(Newtonsoft.Json.MemberSerialization.OptIn)]
 	public class TreeNode<T> : IEnumerable<T> where T : TreeNode<T>
 	{
-		private T _parent;
-		private TreeRoot<T> _root;
-		private TreeNodeCollection<T> _nodes;
+		private T? _parent;
+		private TreeRoot<T> _root = null!;
+		private TreeNodeCollection<T>? _nodes;
 
 
 		/// <summary>
@@ -169,7 +168,7 @@ namespace BehaviorTrees.Collections
 		/// returns the parent node, or null if this is a root node
 		/// </summary>
 		[Browsable(false)]
-		public T Parent
+		public T? Parent
 		{
 			get { return _parent; }
 		}
@@ -178,7 +177,7 @@ namespace BehaviorTrees.Collections
 		/// returns all siblings as a NodeList<T>. If this is a root node, the function returns null.
 		/// </summary>
 		[Browsable(false)]
-		public TreeNodeCollection<T> Siblings
+		public TreeNodeCollection<T>? Siblings
 		{
 			get { return _parent != null ? _parent.Nodes : null; }
 		}
@@ -244,7 +243,7 @@ namespace BehaviorTrees.Collections
 			get
 			{
 				int depth = 0;
-				T node = _parent;
+				T? node = _parent;
 				while (node != null)
 				{
 					++depth;
@@ -264,7 +263,7 @@ namespace BehaviorTrees.Collections
 			if (node.Root != Root)
 				return false; // different trees
 
-			T parent = node.Parent;
+			T? parent = node.Parent;
 			while (parent != null && parent != this)
 				parent = parent.Parent;
 
@@ -300,7 +299,7 @@ namespace BehaviorTrees.Collections
 		public T Detach()
 		{
 			if (_parent != null)
-				Siblings.Remove((T)this);
+				Siblings!.Remove((T)this);
 
 			return (T)this;
 		}
@@ -336,7 +335,7 @@ namespace BehaviorTrees.Collections
 		/// </summary>
 		/// <param name="match"></param>
 		/// <returns></returns>
-		public T Find(Predicate<T> match)
+		public T? Find(Predicate<T> match)
 		{
 			return Find((T)this, match);
 		}
@@ -347,7 +346,7 @@ namespace BehaviorTrees.Collections
 		/// <param name="node"></param>
 		/// <param name="match"></param>
 		/// <returns></returns>
-		private T Find(T node, Predicate<T> match)
+		private T? Find(T node, Predicate<T> match)
 		{
 			if (match(node))
 				return node;
@@ -369,7 +368,6 @@ namespace BehaviorTrees.Collections
 		{
 			_parent = null;
 			SetRootLink(new TreeRoot<T>(this));
-
 			OnDetach();
 		}
 
@@ -431,7 +429,7 @@ namespace BehaviorTrees.Collections
 	[CollectionDataContract(ItemName = "Node")]
 	public class TreeNodeCollection<T> : Collection<T> where T : TreeNode<T>
 	{
-		private readonly T _owner = null;
+		private readonly T _owner = null!;
 
 		/// <summary>
 		/// The Node to which this collection belongs (this==Owner.Childs). 
@@ -581,7 +579,7 @@ namespace BehaviorTrees.Collections
 		/// </summary>
 		/// <param name="match"></param>
 		/// <returns></returns>
-		public T Find(Predicate<T> match)
+		public T? Find(Predicate<T> match)
 		{
 			foreach (T p in Items)
 				if (match(p))

@@ -8,14 +8,14 @@ namespace BehaviorTrees.IronPython
 	public class CachedFunction
 	{
 		FnDesc _fnDesc;
-		object _fn;
+		object? _fn;
 
 		public CachedFunction(FnDesc desc)
 		{
 			_fnDesc = desc;
 		}
 
-		public CachedFunction(string name, string body, List<FnArgDesc> args, bool isReturn)
+		public CachedFunction(string name, string body, List<FnArgDesc>? args, bool isReturn)
 		{
 			_fnDesc.Name = name;
 			_fnDesc.Body = body;
@@ -23,11 +23,11 @@ namespace BehaviorTrees.IronPython
 			_fnDesc.IsReturn = isReturn;
 		}
 
-		public CachedFunction(string body, List<FnArgDesc> args, bool isReturn)
+		public CachedFunction(string body, List<FnArgDesc>? args, bool isReturn)
 			: this(CodeGenerator.GetUniqueName(), body, args, isReturn)
 		{ }
 
-		public object CallWithSelf(PythonObject pobj, params object[] parameters)
+		public object? CallWithSelf(PythonObject? pobj, params object?[] parameters)
 		{
 			if (pobj == null)
 				return null;
@@ -39,7 +39,7 @@ namespace BehaviorTrees.IronPython
 			return result;
 		}
 
-		public object Call(params object[] parameters)
+		public object? Call(params object?[] parameters)
 		{
 			var pi = PythonInterpreter.Instance;
 

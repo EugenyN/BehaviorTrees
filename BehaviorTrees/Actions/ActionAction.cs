@@ -12,10 +12,10 @@ namespace BehaviorTrees
 	[BTNode("Action", "Action")]
 	public class ActionAction : Node
 	{
-		ActionBase _action;
+		ActionBase? _action;
 
 		[DataMember(Name = "Behavior")]
-		public ActionBase Action
+		public ActionBase? Action
 		{
 			get { return _action; }
 			set
@@ -23,7 +23,7 @@ namespace BehaviorTrees
 				if (_action == value)
 					return;
 
-				_action = value.GetAction();
+				_action = value?.GetAction();
 
 				if (_action != null)
 					_action.Owner = Owner;
@@ -37,7 +37,7 @@ namespace BehaviorTrees
 			get
 			{
 				if (Action != null)
-					return Action.ToString();
+					return Action.ToString() ?? "Action = ???";
 				else
 					return "Action = ???";
 			}
@@ -71,18 +71,18 @@ namespace BehaviorTrees
 		protected override void OnActivated()
 		{
 			base.OnActivated();
-			_action.Execute();
+			_action!.Execute();
 		}
 
 		protected override void OnDeactivated()
 		{
 			base.OnDeactivated();
-			_action.Deactivate();
+			_action!.Deactivate();
 		}
 
 		protected override ExecutingStatus OnExecuted()
 		{
-			if (_action.IsActive)
+			if (_action != null && _action.IsActive)
 				return ExecutingStatus.Running;
 
 			return ExecutingStatus.Success;

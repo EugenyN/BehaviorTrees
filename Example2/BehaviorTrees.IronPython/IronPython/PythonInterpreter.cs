@@ -14,7 +14,7 @@ namespace BehaviorTrees.IronPython
 	/// </summary>
 	public sealed class PythonInterpreter : IDisposable
 	{
-		static PythonInterpreter _instance;
+		static PythonInterpreter? _instance;
 
 		public static PythonInterpreter Instance
 		{
@@ -29,10 +29,10 @@ namespace BehaviorTrees.IronPython
 			}
 		}
 
-		readonly ScriptEngine _engine;
-		readonly ObjectOperations _operations;
-		Scope _defaultScope;
-		MemoryStream _output;
+		readonly ScriptEngine _engine = null!;
+		readonly ObjectOperations _operations = null!;
+		Scope _defaultScope = null!;
+		MemoryStream? _output;
 
 		public ScriptEngine Engine
 		{
@@ -103,7 +103,7 @@ namespace BehaviorTrees.IronPython
 		/// </summary>
 		/// <param name="pyfile"></param>
 		/// <returns></returns>
-		public object ExecuteFile(string pyfile)
+		public object? ExecuteFile(string pyfile)
 		{
 			return _defaultScope.ExecuteFile(pyfile);
 		}
@@ -113,7 +113,7 @@ namespace BehaviorTrees.IronPython
 		/// </summary>
 		/// <param name="pycode"></param>
 		/// <returns></returns>
-		public object ExecuteStatement(string pycode)
+		public object? ExecuteStatement(string pycode)
 		{
 			return _defaultScope.ExecuteStatement(pycode);
 		}
@@ -123,7 +123,7 @@ namespace BehaviorTrees.IronPython
 		/// </summary>
 		/// <param name="pycode"></param>
 		/// <returns></returns>
-		public object Execute(string pycode)
+		public object? Execute(string pycode)
 		{
 			if (pycode == null)
 				return null;
@@ -135,7 +135,7 @@ namespace BehaviorTrees.IronPython
 		/// </summary>
 		/// <param name="pycode"></param>
 		/// <returns></returns>
-		public object Evaluate(string pycode)
+		public object? Evaluate(string pycode)
 		{
 			return _defaultScope.Evaluate(pycode);
 		}
@@ -146,7 +146,7 @@ namespace BehaviorTrees.IronPython
 		/// <param name="function"></param>
 		/// <param name="args"></param>
 		/// <returns></returns>
-		public object CallFunction(object function, params object[] args)
+		public object? CallFunction(object? function, params object?[] args)
 		{
 			return _defaultScope.CallFunction(function, args);
 		}
@@ -157,7 +157,7 @@ namespace BehaviorTrees.IronPython
 		/// <param name="functionName"></param>
 		/// <param name="args"></param>
 		/// <returns></returns>
-		public object CallFunction(string functionName, params object[] args)
+		public object? CallFunction(string functionName, params object?[] args)
 		{
 			return _defaultScope.CallFunction(functionName, args);
 		}
@@ -167,7 +167,7 @@ namespace BehaviorTrees.IronPython
 		/// </summary>
 		/// <param name="name"></param>
 		/// <returns></returns>
-		public object GetVariable(string name)
+		public object? GetVariable(string name)
 		{
 			return _defaultScope.GetVariable(name);
 		}
@@ -177,7 +177,7 @@ namespace BehaviorTrees.IronPython
 		/// </summary>
 		/// <param name="name"></param>
 		/// <param name="value"></param>
-		public void SetVariable(string name, object value)
+		public void SetVariable(string name, object? value)
 		{
 			_defaultScope.SetVariable(name, value);
 		}
@@ -207,7 +207,7 @@ namespace BehaviorTrees.IronPython
 		/// <returns></returns>
 		public string GetOutput()
 		{
-			return Encoding.Unicode.GetString(_output.ToArray());
+			return Encoding.Unicode.GetString(_output!.ToArray());
 		}
 
 		/// <summary>
@@ -230,12 +230,12 @@ namespace BehaviorTrees.IronPython
 			Execute(string.Format("reload(sys.modules[\"{0}\"])", name));
 		}
 
-		private Dictionary<string, object> GetScopeVariables()
+		private Dictionary<string, object?> GetScopeVariables()
 		{
 			return _defaultScope.GetVariablesForSave();
 		}
 
-		private void SetScopeVariables(Dictionary<string, object> scopeVars)
+		private void SetScopeVariables(Dictionary<string, object?> scopeVars)
 		{
 			_defaultScope.SetSavedVariables(scopeVars);
 		}
@@ -253,7 +253,7 @@ namespace BehaviorTrees.IronPython
 					xmlWriter.Formatting = Formatting.Indented;
 					using (var writer = XmlDictionaryWriter.CreateDictionaryWriter(xmlWriter))
 					{
-						var serializer = new DataContractSerializer(typeof(Dictionary<string, object>));
+						var serializer = new DataContractSerializer(typeof(Dictionary<string, object?>));
 
 						try
 						{
@@ -274,11 +274,11 @@ namespace BehaviorTrees.IronPython
 			{
 				using (var reader = XmlDictionaryReader.CreateTextReader(fs, new XmlDictionaryReaderQuotas()))
 				{
-					var serializer = new DataContractSerializer(typeof(Dictionary<string, object>));
+					var serializer = new DataContractSerializer(typeof(Dictionary<string, object?>));
 
 					try
 					{
-						SetScopeVariables((Dictionary<string, object>)serializer.ReadObject(reader));
+						SetScopeVariables((Dictionary<string, object?>)serializer.ReadObject(reader)!);
 					}
 					catch (Exception ex)
 					{

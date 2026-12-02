@@ -13,8 +13,8 @@ namespace BehaviorTrees.IronPython
 	[BTNode("ScriptedCondition", "Condition")]
 	public class ScriptedCondition : Condition
 	{
-		string _condition;
-		CachedFunction _fn;
+		string _condition = string.Empty;
+		CachedFunction? _fn;
 
 		/// <summary>
 		/// 
@@ -91,7 +91,7 @@ namespace BehaviorTrees.IronPython
 		/// <returns></returns>
 		protected override bool OnCheck()
 		{
-			return (bool)_fn.CallWithSelf((PythonObject)ScriptedContext);
+			return (bool)_fn!.CallWithSelf((PythonObject?)ScriptedContext)!;
 		}
 	}
 }

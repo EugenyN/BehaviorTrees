@@ -11,16 +11,16 @@ namespace BehaviorTrees.IronPython
 	public struct FnArgDesc
 	{
 		public string Name;
-		public string Value;
+		public string? Value;
 
-		public FnArgDesc(string name, string value)
+		public FnArgDesc(string name, string? value)
 		{
 			Name = name;
 			Value = value;
 		}
 
 		public FnArgDesc(string name)
-			: this(name, null)
+			: this(name, null!)
 		{ }
 	}
 
@@ -30,11 +30,11 @@ namespace BehaviorTrees.IronPython
 	public struct FnDesc
 	{
 		public string Name;
-		public string Body;
-		public List<FnArgDesc> Arguments;
+		public string? Body;
+		public List<FnArgDesc>? Arguments;
 		public bool IsReturn;
 
-		public FnDesc(string name, string body, List<FnArgDesc> args, bool isReturn)
+		public FnDesc(string name, string? body, List<FnArgDesc>? args, bool isReturn)
 		{
 			Name = name;
 			Body = body;
@@ -56,14 +56,14 @@ namespace BehaviorTrees.IronPython
 		public static string GenerateFunction(FnDesc desc)
 		{
 			string args = GenerateFunctionArgs(desc.Arguments);
-			string body = string.IsNullOrEmpty(desc.Body) ? "pass" : desc.Body;
+			string body = string.IsNullOrEmpty(desc.Body) ? "pass" : desc.Body!;
 			body = body.Replace("\n", "\n\t");
 			string rtrn = desc.IsReturn ? "return " : "";
 			string tabbed = string.Format("\t{0}{1}", rtrn, body);
 			return string.Format("def {0}({1}):\n{2}", desc.Name, args, tabbed);
 		}
 
-		private static string GenerateFunctionArgs(List<FnArgDesc> args)
+		private static string GenerateFunctionArgs(List<FnArgDesc>? args)
 		{
 			if (args == null || args.Count == 0)
 				return "";

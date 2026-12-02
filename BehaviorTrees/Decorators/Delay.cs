@@ -86,7 +86,7 @@ namespace BehaviorTrees
 				if (Node == null)
 					return ExecutingStatus.Success;
 
-				var status = Node.Execute();
+				var status = Node!.Execute();
 
 				if (status != ExecutingStatus.Running) // node done, reset
 					_start = 0;

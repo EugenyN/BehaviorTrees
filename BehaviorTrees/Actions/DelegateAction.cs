@@ -12,7 +12,7 @@ namespace BehaviorTrees
 	[BTNode("Delegate", "Action", false)]
 	public class DelegateAction : Node
 	{
-		Func<Entity, ExecutingStatus> _func;
+		Func<Entity, ExecutingStatus> _func = null!;
 
 		public DelegateAction(Func<Entity, ExecutingStatus> func)
 		{
@@ -25,6 +25,11 @@ namespace BehaviorTrees
 
 		protected override ExecutingStatus OnExecuted()
 		{
+			if (_func == null)
+				throw new InvalidOperationException("DelegateAction: delegate is not assigned.");
+			if (Owner == null)
+				throw new InvalidOperationException("DelegateAction: node has no owner entity.");
+
 			return _func(Owner);
 		}
 	}

@@ -19,7 +19,7 @@ namespace BehaviorTreesEditor
 			_valueCompare = valueCompare;
 		}
 
-		public int Compare(T x, T y)
+		public int Compare(T? x, T? y)
 		{
 			return _valueCompare.Compare(x, y);
 		}
@@ -58,19 +58,19 @@ namespace BehaviorTreesEditor
 	/// </summary>
 	public class TreeListController<T> : IDisposable where T : TreeNode<T>
 	{
-		private CT.TreeListView _treeList;
-		private T _data;
-		private ITreeListNodeMapper<T> _nodeMapper;
+		private CT.TreeListView _treeList = null!;
+		private T _data = null!;
+		private ITreeListNodeMapper<T> _nodeMapper = null!;
 
-		IComparer<T> _valueCompare;      // supplied by caller: compares node values
-		IComparer<T> _nodeCompare;       // helper object: compares T<T>'s
+		IComparer<T>? _valueCompare;      // supplied by caller: compares node values
+		IComparer<T>? _nodeCompare;       // helper object: compares T<T>'s
 		
 		public T Data
 		{
 			get { return _data; }
 		}
 
-		public IComparer<T> AutoSortCompare
+		public IComparer<T>? AutoSortCompare
 		{
 			get { return _valueCompare; }
 			set
@@ -87,7 +87,7 @@ namespace BehaviorTreesEditor
 
 		public T SelectedNode
 		{
-			get { return GetDataNode(_treeList.FocusedNode); }
+			get { return GetDataNode(_treeList.FocusedNode)!; }
 			set
 			{
 				var node = GetViewNode(value);
@@ -101,12 +101,12 @@ namespace BehaviorTreesEditor
 			Construct(view, data, null);
 		}
 
-		public TreeListController(CT.TreeListView view, T data, ITreeListNodeMapper<T> nodeMapper)
+		public TreeListController(CT.TreeListView view, T data, ITreeListNodeMapper<T>? nodeMapper)
 		{
 			Construct(view, data, nodeMapper);
 		}
 
-		private void Construct(CT.TreeListView view, T data, ITreeListNodeMapper<T> nodeMapper)
+		private void Construct(CT.TreeListView view, T data, ITreeListNodeMapper<T>? nodeMapper)
 		{
 			_treeList = view;
 			_data = data;
@@ -118,19 +118,19 @@ namespace BehaviorTreesEditor
 			_data.Root.ValueChanged += ValueChanged;
 		}
 
-		public T GetDataNode(CT.Node viewNode)
+		public T? GetDataNode(CT.Node? viewNode)
 		{
 			if (viewNode == null)
 				return null;
 			return _nodeMapper.GetNodeInfo(viewNode);
 		}
 
-		public CT.Node GetViewNode(T dataNode)
+		public CT.Node? GetViewNode(T dataNode)
 		{
 			return FindTreeListNode(dataNode, _treeList.Nodes);
 		}
 
-		protected CT.Node FindTreeListNode(T dataNode, CT.NodeCollection where)
+		protected CT.Node? FindTreeListNode(T dataNode, CT.NodeCollection where)
 		{
 			foreach (CT.Node viewNode in where)
 			{
@@ -162,12 +162,12 @@ namespace BehaviorTreesEditor
 		{
 			var selectedNode = SelectedNode;
 			_treeList.BeginUpdate();
-			UpdateNode(GetDataNode(viewNode), viewNode, recursive);
+			UpdateNode(GetDataNode(viewNode)!, viewNode, recursive);
 			_treeList.EndUpdate();
 			SelectedNode = selectedNode;
 		}
 
-		private void UpdateNode(T dataNode, CT.Node treeNode, bool recursive)
+		private void UpdateNode(T dataNode, CT.Node? treeNode, bool recursive)
 		{
 			if (dataNode == _data) // special handling for "root node changed"
 			{
@@ -220,12 +220,12 @@ namespace BehaviorTreesEditor
 			}
 		}
 
-		private void ValueChanged(object sender, TreeEventArgs<T> e)
+		private void ValueChanged(object? sender, TreeEventArgs<T> e)
 		{
 			UpdateNode(e.Node, false);
 		}
 
-		private void NodeChanged(object sender, TreeEventArgs<T> e)
+		private void NodeChanged(object? sender, TreeEventArgs<T> e)
 		{
 			UpdateNode(e.Node, true);
 		}

@@ -6,7 +6,7 @@ namespace BehaviorTrees.Engine
 {
 	public sealed class Engine
 	{
-		private static Engine _instance;
+		private static Engine? _instance;
 
 		public static Engine Instance
 		{
@@ -21,15 +21,15 @@ namespace BehaviorTrees.Engine
 		private Engine()
 		{ }
 
-		public Action<object, EventArgs> SceneLoaded { get; set; }
-		public Action<Node, EventArgs> ExecutionCompleted { get; set; }
+		public Action<object, EventArgs>? SceneLoaded { get; set; }
+		public Action<Node, EventArgs>? ExecutionCompleted { get; set; }
 
 		public bool IsDesignMode { get; internal set; }
 		public List<Entity> Entities { get; set; } = new List<Entity>();
-		public BTScript BTScript { get; set; }
+		public BTScript? BTScript { get; set; }
 
-		Node _currentTree;
-		CancellationTokenSource _executionToken;
+		Node? _currentTree;
+		CancellationTokenSource? _executionToken;
 
 		public void LoadScene(IEnumerable<Entity> entities, BTScript script)
 		{
@@ -70,9 +70,9 @@ namespace BehaviorTrees.Engine
 					Log.Write("The script is executed successfully !");
 				}
 
-				if (!t.IsFaulted)
+				if (!t.IsFaulted && _currentTree != null)
 					_currentTree.Deactivate();
-				ExecutionCompleted?.Invoke(_currentTree, EventArgs.Empty);
+				ExecutionCompleted?.Invoke(_currentTree!, EventArgs.Empty);
 				_currentTree = null;
 
 			}, TaskScheduler.FromCurrentSynchronizationContext());
@@ -80,7 +80,7 @@ namespace BehaviorTrees.Engine
 
 		public void StopScript()
 		{
-			if (_currentTree == null)
+			if (_currentTree == null || _executionToken == null)
 			{
 				Log.Write("_current == null");
 				return;
