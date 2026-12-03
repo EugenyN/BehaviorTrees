@@ -64,7 +64,7 @@ namespace BehaviorTrees
 		protected override ExecutingStatus OnExecuted()
 		{
 			if (Nodes.Count == 0)
-				return ExecutingStatus.Success;
+				return ExecutingStatus.Failure;
 
 			_currentNode = Nodes[_currentStep];
 
@@ -82,7 +82,7 @@ namespace BehaviorTrees
 					if (_currentStep >= Nodes.Count)
 					{
 						_currentStep = 0;
-						return ExecutingStatus.Success;
+						return ExecutingStatus.Failure;
 					}
 					else
 					{

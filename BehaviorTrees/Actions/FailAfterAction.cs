@@ -40,6 +40,12 @@ namespace BehaviorTrees
 		{
 		}
 
+		protected override void OnDeactivated()
+		{
+			base.OnDeactivated();
+			_counter = 0;
+		}
+
 		protected override ExecutingStatus OnExecuted()
 		{
 			if (_counter == _after)

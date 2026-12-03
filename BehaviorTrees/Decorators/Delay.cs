@@ -1,5 +1,6 @@
 // Copyright(c) 2015 Eugeny Novikov. Code under MIT license.
 
+using System.Diagnostics;
 using System.Runtime.Serialization;
 
 namespace BehaviorTrees
@@ -12,7 +13,7 @@ namespace BehaviorTrees
 	public class Delay : Decorator
 	{
 		float _seconds;
-		float _start = 0;
+		Stopwatch? _stopwatch;
 
 
 		/// <summary>
@@ -70,30 +71,23 @@ namespace BehaviorTrees
 		protected override void OnActivated()
 		{
 			base.OnActivated();
-			_start = 0;
+			_stopwatch = Stopwatch.StartNew();
 		}
 
 		protected override ExecutingStatus OnExecuted()
 		{
-			if (_start == 0)
-			{
-				_start = DateTime.Now.Second;
+			if (_stopwatch!.Elapsed.TotalSeconds < _seconds)
 				return ExecutingStatus.Running;
-			}
 
-			if (DateTime.Now.Second - _start > _seconds)
-			{
-				if (Node == null)
-					return ExecutingStatus.Success;
+			if (Node == null)
+				return ExecutingStatus.Success;
 
-				var status = Node!.Execute();
+			var status = Node.Execute();
 
-				if (status != ExecutingStatus.Running) // node done, reset
-					_start = 0;
+			if (status != ExecutingStatus.Running) // node done, reset
+				_stopwatch.Restart();
 
-				return status;
-			}
-			return ExecutingStatus.Running;
+			return status;
 		}
 	}
 }
