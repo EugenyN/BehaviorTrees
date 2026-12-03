@@ -65,13 +65,6 @@ namespace BehaviorTrees
 				_event.Owner = null;
 		}
 
-		protected override void OnScriptedContextChanged(IScriptedContext? context)
-		{
-			base.OnScriptedContextChanged(context);
-			if (_event != null)
-				_event.ScriptedContext = ScriptedContext;
-		}
-
 		protected override void OnActivated()
 		{
 			base.OnActivated();

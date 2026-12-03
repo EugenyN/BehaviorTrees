@@ -9,26 +9,9 @@ namespace BehaviorTrees.Engine
 	/// 
 	/// </summary>
 	[DataContract]
-	public abstract class BaseEvent : Component, IScriptedContextSupport
+	public abstract class BaseEvent : Component
 	{
-		private IScriptedContext? _scriptedContext;
-
-		[Browsable(false)]
-		public IScriptedContext? ScriptedContext
-		{
-			get { return _scriptedContext; }
-			set
-			{
-				if (_scriptedContext == value)
-					return;
-
-				_scriptedContext = value;
-
-				OnScriptedContextChanged(_scriptedContext);
-			}
-		}
-
-		public BaseEvent()
+	public BaseEvent()
 		{
 		}
 
@@ -46,10 +29,6 @@ namespace BehaviorTrees.Engine
 		public virtual object[] GetArgs()
 		{
 			return new object[] { };
-		}
-
-		protected virtual void OnScriptedContextChanged(IScriptedContext? context)
-		{
 		}
 	}
 }

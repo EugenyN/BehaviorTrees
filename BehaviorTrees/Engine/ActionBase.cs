@@ -6,28 +6,10 @@ using System.Runtime.Serialization;
 namespace BehaviorTrees.Engine
 {
 	[DataContract]
-	public abstract class ActionBase : Component, IScriptedContextSupport
+	public abstract class ActionBase : Component
 	{
 		protected bool _isFinishing;
 		protected bool _isEnabled;
-		protected IScriptedContext? _scriptedContext;
-
-		/// <summary>
-		/// 
-		/// </summary>
-		[System.ComponentModel.Browsable(false)]
-		public IScriptedContext? ScriptedContext
-		{
-			get { return _scriptedContext; }
-			set
-			{
-				if (_scriptedContext != value)
-				{
-					_scriptedContext = value;
-					OnScriptedContextChanged(_scriptedContext);
-				}
-			}
-		}
 
 		/// <summary>
 		/// 
@@ -145,14 +127,6 @@ namespace BehaviorTrees.Engine
 				return ExecutingStatus.Running;
 
 			return ExecutingStatus.Success;
-		}
-
-		/// <summary>
-		/// 
-		/// </summary>
-		/// <param name="context"></param>
-		protected virtual void OnScriptedContextChanged(IScriptedContext? context)
-		{
 		}
 	}
 }

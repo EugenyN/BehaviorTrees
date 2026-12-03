@@ -12,7 +12,7 @@ namespace BehaviorTrees.IronPython
 	/// 
 	/// </summary>
 	[DataContract]
-	public class PythonObject : IScriptedContext
+	public class PythonObject
 	{
 		PythonInterpreter _pi = PythonInterpreter.Instance;
 		ObjectOperations _ops = PythonInterpreter.Instance.Operations;

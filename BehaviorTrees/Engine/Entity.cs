@@ -91,6 +91,14 @@ namespace BehaviorTrees.Engine
 			return component;
 		}
 
+		public T GetOrAddComponent<T>() where T : Component, new()
+		{
+			var component = GetComponent<T>();
+			if (component == null)
+				component = AddComponent(new T());
+			return component;
+		}
+
 		public bool RemoveComponent<T>() where T : Component
 		{
 			if (_components == null)

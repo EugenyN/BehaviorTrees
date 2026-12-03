@@ -21,10 +21,9 @@ namespace BehaviorTrees
 	/// combining many different nodes. it carries out a task that can either succeed or fail.
 	/// </summary>
 	[DataContract]
-	public abstract class Node : TreeNode<Node>, IScriptedContextSupport, INotified
+	public abstract class Node : TreeNode<Node>, INotified
 	{
 		protected Entity? _owner;
-		protected IScriptedContext? _scriptedContext;
 		protected bool _isActive;
 
 		/// <summary>
@@ -70,26 +69,6 @@ namespace BehaviorTrees
 
 				foreach (var node in Nodes)
 					node.Owner = value;
-			}
-		}
-
-		/// <summary>
-		/// 
-		/// </summary>
-		[Browsable(false)]
-		public IScriptedContext? ScriptedContext
-		{
-			get { return _scriptedContext; }
-			set
-			{
-				if (_scriptedContext != value)
-				{
-					_scriptedContext = value;
-					OnScriptedContextChanged(_scriptedContext);
-				}
-
-				foreach (var node in Nodes)
-					node.ScriptedContext = value;
 			}
 		}
 
@@ -229,14 +208,6 @@ namespace BehaviorTrees
 		/// </summary>
 		/// <param name="previousOwner"></param>
 		protected virtual void OnDetachedFromOwner(Entity previousOwner)
-		{
-		}
-
-		/// <summary>
-		/// 
-		/// </summary>
-		/// <param name="context"></param>
-		protected virtual void OnScriptedContextChanged(IScriptedContext? context)
 		{
 		}
 

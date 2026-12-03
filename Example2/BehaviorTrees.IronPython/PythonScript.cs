@@ -6,13 +6,15 @@ using System.Runtime.Serialization;
 namespace BehaviorTrees.IronPython
 {
 	[DataContract]
-	public class PythonScript : Component
+	public class PythonScript
 	{
 		static readonly object[] EmptyArgs = Array.Empty<object>();
 
 		bool _isGlobal;
 		bool _isFunction;
 		string _text = string.Empty;
+
+		public string Name { get; set; } = string.Empty;
 
 		[DataMember(Name = "Script")]
 		[System.ComponentModel.Browsable(false)]

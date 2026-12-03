@@ -81,8 +81,8 @@ namespace BehaviorTrees.IronPython
 		{
 			base.OnAttachedToOwner(newOwner);
 			var po = PythonObject.CreateTempObj();
-			po.SetMember("owner", Owner);
-			Root.RootNode.ScriptedContext = po;
+			po.SetMember("owner", newOwner);
+			newOwner.GetOrAddComponent<ScriptedComponent>().Context = po;
 		}
 
 		/// <summary>
@@ -91,7 +91,8 @@ namespace BehaviorTrees.IronPython
 		/// <returns></returns>
 		protected override bool OnCheck()
 		{
-			return (bool)_fn!.CallWithSelf((PythonObject?)ScriptedContext)!;
+			var po = Owner?.GetComponent<ScriptedComponent>()?.Context as PythonObject;
+			return (bool)_fn!.CallWithSelf(po)!;
 		}
 	}
 }
