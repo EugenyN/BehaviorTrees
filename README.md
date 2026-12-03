@@ -1,14 +1,14 @@
 # Behavior Trees
 
-A simple C# example of Behavior Trees + Editor.
+A simple C# example of Behavior Trees + Editor (WinForms).
 
 ## Introduction
 
-**Behavior Trees** (BT) is a simple, scalable, modular solution that represents complex AI-behaviors and provides easy-to-maintain and configure logic.
+**Behavior Trees** (BT) is a simple, scalable, modular solution that represents complex AI behaviors and provides logic that is easy to maintain and configure.
 
 <img align="right" src="/Images/bt.png">
 
-They have been widely used in robotics and gaming since mid 2000, in particular, such game engines as Unreal, Unity, CryEngine use BT. You can learn more about Behavior Trees at the following links:
+They have been widely used in robotics and gaming since the mid 2000s; in particular, such game engines as Unreal, Unity and CryEngine use BT. You can learn more about Behavior Trees at the following links:
 
 * [Behavior tree (Wikipedia)](https://en.wikipedia.org/wiki/Behavior_tree_(artificial_intelligence,_robotics_and_control))
 * [Designing AI Agents’ Behaviors with Behavior Trees](https://towardsdatascience.com/designing-ai-agents-behaviors-with-behavior-trees-b28aa1c3cf8a)
@@ -20,7 +20,7 @@ This project demonstrates the concept and working principle of the Behavior Tree
 
 * The project includes **BehaviorTrees** library with the main types of nodes: actions, conditions, composites and decorators (20 in total) as well as auxiliary classes. You can add your nodes by inheriting from existing ones. You can use `ActionBase` base class to create custom actions and use `BaseEvent` base class to create custom events. Trees can be serialized in json.
 
-* **BehaviorTreesEditor** allows you to edit trees with a simple TreeList control, to save, to load and to run trees.
+* **BehaviorTreesEditor** allows you to edit trees with a simple TreeList control, as well as to save, load and run trees.
 
 ![Behavior Trees](/Images/editor.png "Editor")
 
@@ -46,6 +46,9 @@ public class Move : Node
         }
     }
 
+    public Move()
+    { }
+
     public Move(Point pos)
     {
         Position = pos;
@@ -56,14 +59,14 @@ public class Move : Node
     protected override void OnActivated()
     {
         base.OnActivated();
-        Log.Write($"{Owner.Name} moving to {Position}");
+        Log.Write($"{Owner?.Name} moving to {Position}");
         Task.Delay(1000).ContinueWith(_ => _completed = true);
     }
 
     protected override void OnDeactivated()
     {
         base.OnDeactivated();
-        Log.Write($"{Owner.Name} moving completed ");
+        Log.Write($"{Owner?.Name} moving completed ");
     }
 
     protected override ExecutingStatus OnExecuted()
@@ -72,6 +75,7 @@ public class Move : Node
     }
 }
 ```
+
 BehaviorTrees.Example1 demonstrates Behavior Tree creation by using `TreeBuilder`:
 ```C#
 
@@ -102,6 +106,12 @@ You can extend the example and add your own API, import your types, both from th
 * The solution uses the root `Directory.Build.targets` file to copy plugin assemblies and their runtime dependencies to `bin\$(Configuration)\net10.0-windows7.0\`. Projects that should be available to the editor enable this behavior with `<CopyPluginToEditorOutput>true</CopyPluginToEditorOutput>`.
 * Rebuild the solution after changing a plugin or its dependencies so that the updated assemblies are copied to the editor output directory.
 
+## Tests
+
+The **BehaviorTrees.Tests** project contains unit tests for the library (xUnit). They cover the tree builder, composites, decorators and actions, engine and serialization.
+
+Run the tests from the repository root: `dotnet test` or for the test project only: `dotnet test BehaviorTrees.Tests`
+
 ## Third party in this project
 
 * [TreeView with Columns](https://www.codeproject.com/Articles/23746/TreeView-with-Columns) by jkristia 
@@ -112,7 +122,7 @@ You can extend the example and add your own API, import your types, both from th
 ## Other Behavior Trees on Github
 
 * [BehaviorTree.CPP](https://github.com/BehaviorTree/BehaviorTree.CPP) (C++)
-* [BehaviorTree.js](https://github.com/Calamari/BehaviorTree.js) (JavaScript)
+* [Beehave](https://github.com/bitbrain/beehave) (Godot Engine)
 * [EntitiesBT](https://github.com/quabug/EntitiesBT) (Unity, DOTS)
 * [Fluid Behavior Tree](https://github.com/ashblue/fluid-behavior-tree) (Unity)
 
